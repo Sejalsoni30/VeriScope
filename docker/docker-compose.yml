@@ -1,0 +1,46 @@
+# Run both VeriScope FastAPI backend and Streamlit UI locally with Docker Compose.
+# Usage: docker compose -f docker/docker-compose.yml up --build
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: veriscope-api
+    env_file:
+      - ../.env
+    environment:
+      - VERISCOPE_DB_PATH=/app/runtime/veriscope_logs.db
+      - CORS_ORIGINS=http://localhost:8501,http://127.0.0.1:8501
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../models:/app/models:ro
+      - veriscope_runtime:/app/runtime
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  ui:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: veriscope-ui
+    env_file:
+      - ../.env
+    environment:
+      - API_BASE_URL=http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    command:
+      [
+        "streamlit",
+        "run",
+        "app/streamlit_app.py",
+        "--server.port=8501",
+        "--server.address=0.0.0.0",
+        "--server.headless=true",
+      ]
+
+volumes:
+  veriscope_runtime:

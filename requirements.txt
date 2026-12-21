@@ -1,0 +1,47 @@
+# ==============================================================================
+# VeriScope Python Dependencies (Free Tools Only, Local + Google Colab Compatible)
+# NOTE: On Google Colab, torch/numpy/pandas/scikit-learn are preinstalled;
+#       `pip install -r requirements.txt` will reuse compatible versions.
+# ==============================================================================
+
+# --- Core Data & Numerics (Steps 1-2) ---
+numpy>=1.24,<3.0
+pandas>=2.0,<3.0
+matplotlib>=3.7
+seaborn>=0.12
+scipy>=1.10
+
+# --- Classical ML (Step 3) ---
+scikit-learn>=1.3
+joblib>=1.3
+
+# --- Deep Learning & Transformers (Steps 4-5, 9) ---
+torch>=2.1
+transformers>=4.40
+datasets>=2.19
+accelerate>=0.30
+sentencepiece>=0.2.0
+protobuf>=4.25
+huggingface_hub>=0.23
+
+# --- Explainability (Step 7) ---
+lime>=0.2.0.1
+shap>=0.45
+
+# --- URL Extraction, Text & Live RSS Feeds (Steps 10, 12) ---
+trafilatura>=1.8
+feedparser>=6.0.11
+requests>=2.31
+python-dotenv>=1.0
+APScheduler>=3.10
+
+# --- API & Frontend (Steps 13-14) ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.6
+streamlit>=1.35
+httpx>=0.27,<0.29
+
+# --- Testing & Code Quality (Steps 13, 15) ---
+pytest>=8.0
+ruff>=0.4

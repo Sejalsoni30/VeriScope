@@ -1,0 +1,107 @@
+# ==============================================================================
+# VeriScope .gitignore
+# Never commit datasets, model weights, API keys, .env files, or local DBs.
+# ==============================================================================
+
+# --- Environment & Secrets ---
+.env
+.env.*
+!.env.example
+secrets.json
+*.pem
+*.key
+*.token
+huggingface_token*
+
+# --- Datasets (keep folder skeleton via .gitkeep only) ---
+data/*
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
+!data/processed/
+data/processed/*
+!data/processed/.gitkeep
+!data/external/
+data/external/*
+!data/external/.gitkeep
+!data/external/hinglish_README.md
+
+# Common raw data extensions anywhere in the repo (safety net)
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.jsonl
+# Allow curated small sample datasets if explicitly un-ignored later:
+# !data/external/hinglish_eval.csv
+
+# --- Model Weights, Checkpoints & Artifacts (upload to Hugging Face Hub) ---
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+*.ckpt
+*.npy
+*.npz
+*.zip
+*.tar
+*.tar.gz
+*.gz
+checkpoints/
+lightning_logs/
+wandb/
+mlruns/
+.hf_cache/
+hf_cache/
+
+# --- Local Runtime Databases & Logs ---
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# --- Virtual Environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Testing, Linting & Type Checking ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Jupyter / Colab ---
+.ipynb_checkpoints/
+drive/
+sample_data/
+
+# --- IDEs & OS ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

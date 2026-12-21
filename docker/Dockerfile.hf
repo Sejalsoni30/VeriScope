@@ -1,0 +1,32 @@
+# ==============================================================================
+# Hugging Face Spaces Docker Image (Free Tier, single container on port 7860)
+# Usage: copy this Dockerfile to repo root as `Dockerfile` when deploying to
+#        a Hugging Face Docker Space (set secrets in HF Space Settings!).
+# ==============================================================================
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PORT=7860
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt pyproject.toml ./
+RUN pip install --upgrade pip && pip install -r requirements.txt
+
+COPY src/ ./src/
+COPY api/ ./api/
+COPY app/ ./app/
+COPY docker/start_hf.sh ./docker/start_hf.sh
+RUN chmod +x ./docker/start_hf.sh && pip install --no-deps -e .
+
+RUN useradd -m -u 1000 user && chown -R user:user /app
+USER user
+
+EXPOSE 7860
+CMD ["./docker/start_hf.sh"]
