@@ -36,7 +36,11 @@ def _api_get(path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
     return resp.json()
 
 
-def _api_post(path: str, json_body: dict[str, Any] | None = None, params: dict[str, Any] | None = None) -> dict[str, Any]:
+def _api_post(
+    path: str,
+    json_body: dict[str, Any] | None = None,
+    params: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     resp = requests.post(f"{API_BASE_URL}{path}", json=json_body, params=params, timeout=30)
     resp.raise_for_status()
     return resp.json()
@@ -46,7 +50,8 @@ def _render_highlights(text: str, highlights: list[dict[str, Any]]) -> str:
     """Safely HTML-escape text and wrap influential tokens with color highlights."""
     escaped = html.escape(text[:1200])
     if not highlights:
-        return f"<div style='line-height:1.7; padding:10px; border:1px solid #ddd; border-radius:6px;'>{escaped}</div>"
+        box = "line-height:1.7; padding:10px; border:1px solid #ddd; border-radius:6px;"
+        return f"<div style='{box}'>{escaped}</div>"
 
     sorted_hl = sorted(highlights, key=lambda h: len(h["token"]), reverse=True)
     for item in sorted_hl:
@@ -55,15 +60,18 @@ def _render_highlights(text: str, highlights: list[dict[str, Any]]) -> str:
             continue
         weight = abs(float(item["weight"]))
         alpha = min(0.75, max(0.18, weight * 1.4))
-        color = f"rgba(220, 53, 69, {alpha:.2f})" if item["direction"] == "FAKE" else f"rgba(40, 167, 69, {alpha:.2f})"
+        rgb = "220, 53, 69" if item["direction"] == "FAKE" else "40, 167, 69"
+        color = f"rgba({rgb}, {alpha:.2f})"
         label = html.escape(f"{item['direction']} ({item['weight']:+.3f})")
+        span_style = f"background:{color}; padding:1px 4px; border-radius:3px;"
         escaped = re.sub(
             rf"\b({tok})\b",
-            rf"<span title='{label}' style='background:{color}; padding:1px 4px; border-radius:3px;'>\1</span>",
+            rf"<span title='{label}' style='{span_style}'>\1</span>",
             escaped,
             flags=re.IGNORECASE,
         )
-    return f"<div style='line-height:1.8; padding:12px; border:1px solid #ddd; border-radius:6px;'>{escaped}</div>"
+    box = "line-height:1.8; padding:12px; border:1px solid #ddd; border-radius:6px;"
+    return f"<div style='{box}'>{escaped}</div>"
 
 
 def _render_verdict(result: dict[str, Any]) -> None:
@@ -72,9 +80,13 @@ def _render_verdict(result: dict[str, Any]) -> None:
     badge_colors = {"REAL": "#2b8a3e", "FAKE": "#c92a2a", "UNCERTAIN": "#e67700"}
     color = badge_colors.get(label, "#495057")
 
+    banner_style = (
+        f"padding:14px 18px; border-radius:10px; background:{color}; "
+        "color:white; margin-bottom:12px;"
+    )
     st.markdown(
         f"""
-        <div style="padding:14px 18px; border-radius:10px; background:{color}; color:white; margin-bottom:12px;">
+        <div style="{banner_style}">
             <span style="font-size:1.5rem; font-weight:700;">Verdict: {label}</span>
             <span style="float:right; font-size:1.1rem;">Confidence: {conf:.1f}%</span>
         </div>
@@ -83,7 +95,10 @@ def _render_verdict(result: dict[str, Any]) -> None:
     )
 
     if result.get("model_backend") == "untrained_heuristic_demo":
-        st.info("Running in **demo fallback mode** (no trained model weights found in `models/` yet). Train models in Steps 3–5/9 for real predictions.")
+        st.info(
+            "Running in **demo fallback mode** (no trained weights found in `models/` yet). "
+            "Train models in Steps 3–5/9 for real predictions."
+        )
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("P(REAL)", f"{result['prob_real'] * 100:.1f}%")
@@ -91,14 +106,17 @@ def _render_verdict(result: dict[str, Any]) -> None:
     c3.metric("Language", result.get("language", "en").upper())
     c4.metric("Explainer", result.get("explainer", "none"))
 
-    st.caption(f"Backend: `{result.get('model_backend')}` | Abstain below `{result.get('uncertain_threshold')}`")
+    backend_name = result.get("model_backend")
+    abstain_at = result.get("uncertain_threshold")
+    st.caption(f"Backend: `{backend_name}` | Abstain below `{abstain_at}`")
 
     if result.get("article_title"):
         st.markdown(f"**Extracted Title:** {result['article_title']}")
 
     st.subheader("Influential Words")
     st.caption("Red highlights push toward **FAKE**; green highlights push toward **REAL**.")
-    st.markdown(_render_highlights(result.get("cleaned_preview", ""), result.get("highlights", [])), unsafe_allow_html=True)
+    hl_html = _render_highlights(result.get("cleaned_preview", ""), result.get("highlights", []))
+    st.markdown(hl_html, unsafe_allow_html=True)
 
     fc = result.get("fact_checks")
     st.subheader("Google Fact Check Matches")
@@ -132,7 +150,8 @@ st.title("🔍 VeriScope")
 st.caption("Real-time, explainable misinformation analysis (English & Hindi/Hinglish)")
 st.warning(
     "**Disclaimer:** VeriScope is an assistive research tool, **not** a final fact-checker. "
-    "Predictions can be wrong on satire, opinion, or breaking news. Always verify with primary sources."
+    "Predictions can be wrong on satire, opinion, or breaking news. "
+    "Always verify with primary sources."
 )
 
 # Sidebar backend status
@@ -148,7 +167,9 @@ with st.sidebar:
         st.error(f"Cannot reach API at `{API_BASE_URL}`")
         st.caption(str(exc))
 
-tab_analyze, tab_feed, tab_stats = st.tabs(["📝 Analyze Text / URL", "📡 Live RSS Monitor", "📊 Logs & Stats"])
+tab_analyze, tab_feed, tab_stats = st.tabs(
+    ["📝 Analyze Text / URL", "📡 Live RSS Monitor", "📊 Logs & Stats"]
+)
 
 with tab_analyze:
     mode = st.radio("Input type", ["Paste text / headline", "News article URL"], horizontal=True)
@@ -224,8 +245,12 @@ with tab_feed:
             for item in items:
                 icon = {"FAKE": "🔴", "UNCERTAIN": "🟡", "REAL": "🟢"}.get(item["label"], "⚪")
                 with st.container(border=True):
-                    st.markdown(f"{icon} **{item['label']}** ({item['confidence'] * 100:.1f}%) — [{item['title']}]({item['url']})")
-                    st.caption(f"{item['source_name']} | Lang: {item['language']} | {item.get('published_at') or item['fetched_at']}")
+                    st.markdown(
+                        f"{icon} **{item['label']}** ({item['confidence'] * 100:.1f}%) — "
+                        f"[{item['title']}]({item['url']})"
+                    )
+                    ts = item.get("published_at") or item["fetched_at"]
+                    st.caption(f"{item['source_name']} | Lang: {item['language']} | {ts}")
     except Exception as exc:
         st.error(f"Failed to load live feed: {exc}")
 

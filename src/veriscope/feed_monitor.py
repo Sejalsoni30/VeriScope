@@ -22,7 +22,8 @@ DEFAULT_RSS_FEEDS: dict[str, str] = {
     "The Hindu": "https://www.thehindu.com/news/national/feeder/default.rss",
     "NDTV Top Stories": "https://feeds.feedburner.com/ndtvnews-top-stories",
     "Reuters (Google News)": (
-        "https://news.google.com/rss/search?q=when:24h+allinurl:reuters.com&hl=en-US&gl=US&ceid=US:en"
+        "https://news.google.com/rss/search?"
+        "q=when:24h+allinurl:reuters.com&hl=en-US&gl=US&ceid=US:en"
     ),
 }
 
@@ -79,7 +80,11 @@ def refresh_feed_once(
 
     for entry in entries:
         item_hash = compute_item_hash(entry["source_name"], entry["title"], entry["url"])
-        text_to_score = f"{entry['title']}. {entry['summary']}".strip() if entry["summary"] else entry["title"]
+        text_to_score = (
+            f"{entry['title']}. {entry['summary']}".strip()
+            if entry["summary"]
+            else entry["title"]
+        )
         pred = predictor.predict(text_to_score, include_explanation=False)
 
         inserted = store.upsert_feed_item(

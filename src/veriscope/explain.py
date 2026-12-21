@@ -189,9 +189,12 @@ def export_error_analysis(
     )
 
     errors = work[work["error_type"] != "correct"].sort_values("confidence", ascending=False)
-    sample = errors.head(n_samples)[
-        [c for c in ("true_label", "pred_label", "error_type", "prob_fake", "confidence", text_col) if c in work.columns]
-    ].copy()
+    cols = [
+        c
+        for c in ("true_label", "pred_label", "error_type", "prob_fake", "confidence", text_col)
+        if c in work.columns
+    ]
+    sample = errors.head(n_samples)[cols].copy()
     sample[text_col] = sample[text_col].astype(str).str.slice(0, 320)
 
     if out_path is not None:

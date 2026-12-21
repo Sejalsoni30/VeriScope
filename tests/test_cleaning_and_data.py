@@ -107,10 +107,22 @@ def test_stratified_split_zero_overlap_and_balanced() -> None:
 
 def test_load_liar_binary_mapping_drops_half_true(tmp_path) -> None:
     tsv_lines = [
-        "1\ttrue\tConfirmed statement about budget numbers.\tsub\tspk\tjob\tCA\tdem\t1\t0\t0\t0\t0\tctx",
-        "2\thalf-true\tPartially true claim that mixes facts.\tsub\tspk\tjob\tTX\trep\t0\t0\t1\t0\t0\tctx",
-        "3\tpants-fire\tWait skip unknown label.\tsub\tspk\tjob\tNY\tdem\t0\t0\t0\t0\t0\tctx",
-        "4\tpants-on-fire\tCompletely fabricated claim about taxes.\tsub\tspk\tjob\tFL\trep\t0\t1\t0\t0\t1\tctx",
+        (
+            "1\ttrue\tConfirmed statement about budget numbers."
+            "\tsub\tspk\tjob\tCA\tdem\t1\t0\t0\t0\t0\tctx"
+        ),
+        (
+            "2\thalf-true\tPartially true claim that mixes facts."
+            "\tsub\tspk\tjob\tTX\trep\t0\t0\t1\t0\t0\tctx"
+        ),
+        (
+            "3\tpants-fire\tWait skip unknown label."
+            "\tsub\tspk\tjob\tNY\tdem\t0\t0\t0\t0\t0\tctx"
+        ),
+        (
+            "4\tpants-on-fire\tCompletely fabricated claim about taxes."
+            "\tsub\tspk\tjob\tFL\trep\t0\t1\t0\t0\t1\tctx"
+        ),
     ]
     (tmp_path / "test.tsv").write_text("\n".join(tsv_lines), encoding="utf-8")
 

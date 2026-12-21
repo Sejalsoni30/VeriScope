@@ -56,7 +56,8 @@ def create_app(
         ),
     )
 
-    allowed_origins = os.getenv("CORS_ORIGINS", "http://localhost:8501,http://127.0.0.1:8501").split(",")
+    origins_env = os.getenv("CORS_ORIGINS", "http://localhost:8501,http://127.0.0.1:8501")
+    allowed_origins = origins_env.split(",")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[o.strip() for o in allowed_origins if o.strip()],
@@ -131,9 +132,15 @@ def create_app(
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         except Exception as exc:
             logger.warning("URL extraction failed for %s: %s", payload.url, exc)
-            raise HTTPException(status_code=502, detail="Failed to fetch or extract article URL.") from exc
+            raise HTTPException(
+                status_code=502, detail="Failed to fetch or extract article URL."
+            ) from exc
 
-        combined = f"{article['title']}. {article['text']}".strip() if article["title"] else article["text"]
+        combined = (
+            f"{article['title']}. {article['text']}".strip()
+            if article["title"]
+            else article["text"]
+        )
         result = pred_engine.predict(
             text=combined,
             include_explanation=payload.include_explanation,

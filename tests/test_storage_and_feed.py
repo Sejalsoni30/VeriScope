@@ -53,7 +53,9 @@ def test_refresh_feed_deduplicates_items(tmp_path) -> None:
             "published_at": "2026-01-01",
         }
     ]
-    assert compute_item_hash("BBC World", "A", "https://x") == compute_item_hash("BBC World", "a", "https://x")
+    h1 = compute_item_hash("BBC World", "A", "https://x")
+    h2 = compute_item_hash("BBC World", "a", "https://x")
+    assert h1 == h2
 
     with patch("veriscope.feed_monitor.fetch_rss_entries", return_value=fake_entries):
         first = refresh_feed_once(predictor, store)

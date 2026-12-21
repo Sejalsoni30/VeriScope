@@ -79,7 +79,12 @@ def run_ablation_suite(
     configs = [
         ("clean_text_only", "text_clean", None, None),
         ("no_leakage_removal_text_only", "text_no_leak_removal", None, None),
-        ("clean_text_plus_safe_length_meta", "text_clean", ["title_char_len", "clean_word_count"], None),
+        (
+            "clean_text_plus_safe_length_meta",
+            "text_clean",
+            ["title_char_len", "clean_word_count"],
+            None,
+        ),
         ("DIAGNOSTIC_clean_text_plus_leaky_subject", "text_clean", None, ["subject"]),
     ]
 
@@ -120,8 +125,12 @@ def run_ablation_suite(
     if reports_dir is not None:
         r_dir = Path(reports_dir)
         r_dir.mkdir(parents=True, exist_ok=True)
-        (r_dir / "ablation_results.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
-        (r_dir / "ablation_results.md").write_text(df_out.to_markdown(index=False) + "\n", encoding="utf-8")
+        (r_dir / "ablation_results.json").write_text(
+            json.dumps(records, indent=2), encoding="utf-8"
+        )
+        (r_dir / "ablation_results.md").write_text(
+            df_out.to_markdown(index=False) + "\n", encoding="utf-8"
+        )
 
     return df_out
 

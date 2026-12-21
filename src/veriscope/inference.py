@@ -130,7 +130,11 @@ class VeriScopePredictor:
                 return
 
         # Fall back to trained classical TF-IDF pipeline if available
-        for fname in ("baseline_logreg.joblib", "baseline_linear_svm.joblib", "baseline_multinomial_nb.joblib"):
+        for fname in (
+            "baseline_logreg.joblib",
+            "baseline_linear_svm.joblib",
+            "baseline_multinomial_nb.joblib",
+        ):
             pkl_path = MODELS_DIR / fname
             if pkl_path.exists():
                 import joblib

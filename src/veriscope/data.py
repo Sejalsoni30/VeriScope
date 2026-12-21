@@ -315,7 +315,9 @@ def prepare_isot_splits(
             for name, part in splits.items()
         },
         "unique_subjects_by_label": {
-            ID2LABEL[lbl]: sorted(dedup_df.loc[dedup_df["label"] == lbl, "subject"].unique().tolist())
+            ID2LABEL[lbl]: sorted(
+                dedup_df.loc[dedup_df["label"] == lbl, "subject"].unique().tolist()
+            )
             for lbl in (0, 1)
         },
     }

@@ -49,7 +49,9 @@ def search_fact_checks(
             "status": "api_key_missing",
             "query": short_query,
             "matches": [],
-            "message": "Set GOOGLE_FACTCHECK_API_KEY in .env to enable live fact-check cross-referencing.",
+            "message": (
+                "Set GOOGLE_FACTCHECK_API_KEY in .env to enable live fact-check cross-referencing."
+            ),
         }
 
     params: dict[str, Any] = {

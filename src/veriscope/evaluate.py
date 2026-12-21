@@ -25,7 +25,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-from veriscope.config import FIGURES_DIR, REPORTS_DIR, ensure_directories
+from veriscope.config import REPORTS_DIR, ensure_directories
 from veriscope.data import ID2LABEL
 
 logger = logging.getLogger(__name__)
@@ -229,7 +229,11 @@ def main() -> None:
     """CLI entrypoint to compile saved model reports."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
     df = compile_reports()
-    logger.info("Compiled comparison table (%d models) to %s", len(df), REPORTS_DIR / "model_comparison.md")
+    logger.info(
+        "Compiled comparison table (%d models) to %s",
+        len(df),
+        REPORTS_DIR / "model_comparison.md",
+    )
     if not df.empty:
         print(df.to_string(index=False))
 

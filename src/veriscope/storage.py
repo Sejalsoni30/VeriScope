@@ -205,7 +205,9 @@ class VeriScopeStore:
         with self._connect() as conn:
             pred_total = conn.execute("SELECT COUNT(*) FROM predictions").fetchone()[0]
             fb_total = conn.execute("SELECT COUNT(*) FROM feedback").fetchone()[0]
-            fb_correct = conn.execute("SELECT COUNT(*) FROM feedback WHERE is_correct = 1").fetchone()[0]
+            fb_correct = conn.execute(
+                "SELECT COUNT(*) FROM feedback WHERE is_correct = 1"
+            ).fetchone()[0]
             feed_total = conn.execute("SELECT COUNT(*) FROM feed_items").fetchone()[0]
             by_label_rows = conn.execute(
                 "SELECT label, COUNT(*) AS cnt FROM feed_items GROUP BY label"

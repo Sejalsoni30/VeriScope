@@ -20,8 +20,8 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from veriscope.config import MODELS_DIR, PROCESSED_DATA_DIR, REPORTS_DIR, SEED, seed_everything
 from veriscope.baselines import evaluate_binary_predictions
+from veriscope.config import MODELS_DIR, PROCESSED_DATA_DIR, REPORTS_DIR, SEED, seed_everything
 
 logger = logging.getLogger(__name__)
 TOKEN_RE = re.compile(r"[a-zA-Z0-9']+")
@@ -246,7 +246,12 @@ def train_bilstm(
         y_val, p_val = predict_proba(model, val_loader, device)
         val_metrics = evaluate_binary_predictions(y_val, p_val)
         history.append({"epoch": epoch, "train_loss": round(avg_loss, 4), **val_metrics})
-        logger.info("Epoch %d | loss=%.4f | val_f1_macro=%.4f", epoch, avg_loss, val_metrics["f1_macro"])
+        logger.info(
+            "Epoch %d | loss=%.4f | val_f1_macro=%.4f",
+            epoch,
+            avg_loss,
+            val_metrics["f1_macro"],
+        )
 
         if val_metrics["f1_macro"] > best_f1:
             best_f1 = val_metrics["f1_macro"]

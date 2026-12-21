@@ -181,7 +181,11 @@ def train_transformer(
         "fp16": use_fp16,
         "seed": cfg.seed,
         "best_model_dir": str(best_dir),
-        "val": {k: round(float(v), 4) for k, v in trainer.evaluate(val_ds).items() if isinstance(v, (int, float))},
+        "val": {
+            k: round(float(v), 4)
+            for k, v in trainer.evaluate(val_ds).items()
+            if isinstance(v, (int, float))
+        },
     }
 
     if test_df is not None:
@@ -193,7 +197,9 @@ def train_transformer(
         }
 
     if liar_df is not None:
-        liar_ds = _to_hf_dataset(liar_df, tokenizer, text_col="text_clean", max_length=cfg.max_length)
+        liar_ds = _to_hf_dataset(
+            liar_df, tokenizer, text_col="text_clean", max_length=cfg.max_length
+        )
         results["liar_cross"] = {
             k: round(float(v), 4)
             for k, v in trainer.evaluate(liar_ds).items()

@@ -18,16 +18,16 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 
+from veriscope.cleaning import count_leakage_hits
+from veriscope.config import FIGURES_DIR, PROCESSED_DATA_DIR, REPORTS_DIR, ensure_directories
+from veriscope.data import ID2LABEL
+
 try:
     import seaborn as sns
 
     sns.set_theme(style="whitegrid")
 except ImportError:
     plt.style.use("ggplot")
-
-from veriscope.cleaning import count_leakage_hits
-from veriscope.config import FIGURES_DIR, PROCESSED_DATA_DIR, REPORTS_DIR, ensure_directories
-from veriscope.data import ID2LABEL
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +43,9 @@ def plot_class_distribution(
     if n_cols == 1:
         axes = [axes]
 
-    isot_counts = train_df["label"].map(ID2LABEL).value_counts().reindex(["REAL", "FAKE"], fill_value=0)
+    isot_counts = (
+        train_df["label"].map(ID2LABEL).value_counts().reindex(["REAL", "FAKE"], fill_value=0)
+    )
     axes[0].bar(isot_counts.index, isot_counts.values, color=["#2b8a3e", "#c92a2a"])
     axes[0].set_title("ISOT Train Class Distribution")
     axes[0].set_ylabel("Articles")
@@ -117,7 +119,13 @@ def plot_leakage_before_after(train_df: pd.DataFrame, out_dir: Path) -> Path | N
     width = 0.36
 
     fig, ax = plt.subplots(figsize=(9, 4.5))
-    ax.bar(x - width / 2, [before[k] for k in keys], width, label="Before cleaning", color="#d9480f")
+    ax.bar(
+        x - width / 2,
+        [before[k] for k in keys],
+        width,
+        label="Before cleaning",
+        color="#d9480f",
+    )
     ax.bar(x + width / 2, [after[k] for k in keys], width, label="After cleaning", color="#1971c2")
     ax.set_xticks(x)
     ax.set_xticklabels(keys, rotation=25, ha="right")
@@ -186,27 +194,31 @@ def run_eda(
         if path is not None:
             saved.append(str(path.name))
 
+    real_median = int(
+        train_df.loc[train_df["label"] == 0, "text_clean"].fillna("").str.split().str.len().median()
+    )
+    fake_median = int(
+        train_df.loc[train_df["label"] == 1, "text_clean"].fillna("").str.split().str.len().median()
+    )
     notes_lines = [
         "# VeriScope EDA & Leakage Audit Notes",
         "",
-        "Generated automatically from `isot_train.csv` (train split only — test set never inspected!).",
+        "Generated from `isot_train.csv` (train split only — test set never inspected!).",
         "",
         f"- **ISOT train rows:** {len(train_df):,}",
         f"- **REAL count:** {int((train_df['label'] == 0).sum()):,}",
         f"- **FAKE count:** {int((train_df['label'] == 1).sum()):,}",
-        f"- **Median cleaned words (REAL):** "
-        f"{int(train_df.loc[train_df['label'] == 0, 'text_clean'].fillna('').str.split().str.len().median())}",
-        f"- **Median cleaned words (FAKE):** "
-        f"{int(train_df.loc[train_df['label'] == 1, 'text_clean'].fillna('').str.split().str.len().median())}",
+        f"- **Median cleaned words (REAL):** {real_median}",
+        f"- **Median cleaned words (FAKE):** {fake_median}",
         "",
         "## Figures Saved",
         *[f"- `reports/figures/{name}`" for name in saved],
         "",
         "## Key Leakage Findings to Discuss (RQ3)",
-        "1. **Subject column shortcut:** Check `isot_subject_leakage.png` — subjects do not overlap across classes in ISOT.",
-        "2. **Publisher/dateline watermarks:** Check `leakage_before_after.png` — Reuters tags, dates, URLs, and image credits are heavily class-skewed.",
-        "3. **Length bias:** Compare median lengths — long formal wire articles vs. short blog posts can leak style rather than veracity.",
-        "4. **Domain shift (ISOT → LIAR):** LIAR consists of short political statements rather than full news articles.",
+        "1. **Subject shortcut:** See `isot_subject_leakage.png` — subjects do not overlap.",
+        "2. **Dateline watermarks:** See `leakage_before_after.png` — Reuters/URLs are skewed.",
+        "3. **Length bias:** Formal wire articles vs. short blog posts leak style.",
+        "4. **Domain shift (ISOT → LIAR):** LIAR has short political statements, not full news.",
     ]
     notes_path = r_dir / "eda_notes.md"
     notes_path.write_text("\n".join(notes_lines) + "\n", encoding="utf-8")
